@@ -122,6 +122,28 @@ const volunteering = [
 
 const productions = [
   {
+    slug: 'french-embassy-gen-g-women-in-esports-showmatch',
+    event: 'French Embassy x Gen.G Women in Esports Showmatch',
+    date: '11 Dec 2026',
+    year: 2026,
+    role: 'Main Observer',
+    description:
+      'Main observer for the live broadcast of the French Embassy x Gen.G Women in Esports Showmatch, an online VALORANT showmatch run by Gen.G Academy and the French Embassy.',
+    tech: ['VALORANT', 'Live Broadcast', 'Esports'],
+    photos: [],
+  },
+  {
+    slug: 'vct-2027-pacific-kickoff-oceania-open-qualifier',
+    event: 'VCT 2027 Pacific Kickoff: Oceania Open Qualifier',
+    date: '21 – 29 Nov 2026',
+    year: 2026,
+    role: 'Main Observer / Cinematic Observer / Graphics Operator',
+    description:
+      'Main and cinematic observer for the online playoffs, then graphics operator for the Grand Finals, for the live broadcast of the VCT 2027 Pacific Kickoff: Oceania Open Qualifier, a VALORANT qualifier run by Riot Games and Fortress Games.',
+    tech: ['VALORANT', 'Live Broadcast', 'Esports', 'Graphics'],
+    photos: [],
+  },
+  {
     slug: 'fortress-grassroots-sydney-lan-2',
     event: 'Fortress Grassroots Esports 2026: Sydney LAN 2',
     date: '12 – 13 Sep 2026',
@@ -151,6 +173,17 @@ const productions = [
     role: 'Main Observer',
     description:
       'Main observer for the live broadcast of Ezmode Turbo Tuesday 3, an online VALORANT tournament run by Ezmode.',
+    tech: ['VALORANT', 'Live Broadcast', 'Esports'],
+    photos: [],
+  },
+  {
+    slug: 'waveoce-breakwater-open',
+    event: 'WaveOCE Breakwater Open',
+    date: '31 Aug – 4 Oct 2026',
+    year: 2026,
+    role: 'Main Observer / Cinematic Observer',
+    description:
+      'Main observer and cinematic observer for the live broadcast of WaveOCE Breakwater Open, an online VALORANT tournament run by WaveOCE.',
     tech: ['VALORANT', 'Live Broadcast', 'Esports'],
     photos: [],
   },
@@ -507,6 +540,8 @@ const tournamentLogos = {
   'wave-oce-smashcon': pair('wave-oce-2026'),
   'waveoce-smash-con-saturday': pair('wave-oce-2026'),
   'waveoce-smash-con-sunday': pair('wave-oce-2026'),
+  'vct-2027-pacific-kickoff-oceania-open-qualifier': pair('vct-2027-kickoff-oceania'),
+  'waveoce-breakwater-open': pair('breakwater-open'),
   'waveoce-rising-tides-split-1': pair('rising-tides'),
   'waveoce-rising-tides-split-2': pair('rising-tides'),
   'oceanic-prodigies-rebirth': pair('oceanic-prodigies'),
