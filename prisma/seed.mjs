@@ -540,6 +540,7 @@ const tournamentLogos = {
   'wave-oce-smashcon': pair('wave-oce-2026'),
   'waveoce-smash-con-saturday': pair('wave-oce-2026'),
   'waveoce-smash-con-sunday': pair('wave-oce-2026'),
+  'french-embassy-gen-g-women-in-esports-showmatch': [L('geng')],
   'vct-2027-pacific-kickoff-oceania-open-qualifier': pair('vct-2027-kickoff-oceania'),
   'waveoce-breakwater-open': pair('breakwater-open'),
   'waveoce-rising-tides-split-1': pair('rising-tides'),
