@@ -15,6 +15,7 @@ import Notification from './components/shared/Notification';
 import { useTheme } from './hooks/useTheme';
 import { useScrollSpy } from './hooks/useScrollSpy';
 import { useCTF } from './hooks/useCTF';
+import { sectionHref } from './lib/nav';
 
 const NAV_LINKS = [
   { href: '#home',        label: 'Home'       },
@@ -81,8 +82,8 @@ export default function App({ content }) {
         onLogoClick={ctf.handleLogoClick}
         navLinks={NAV_LINKS}
       />
-      <main>
-        <Hero text={text.hero} primaryHref="#projects" flag="CTF{H1dd3n_1n_C0d3_B10ck}" cat />
+      <main id="main" tabIndex={-1}>
+        <Hero text={text.hero} primaryHref={sectionHref('#projects', order)} flag="CTF{H1dd3n_1n_C0d3_B10ck}" cat />
         {order.map(key => <Fragment key={key}>{sections[key]()}</Fragment>)}
       </main>
       <Footer />

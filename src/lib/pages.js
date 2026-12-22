@@ -5,6 +5,10 @@
 // default here, so new fields need no seeding. Section order is stored under
 // `${page}.order`; a pinned section (the hero) always stays first.
 //
+// A section with `hideWhenEmpty` (true for all its lists, or the list keys
+// that count) is left off the public page while those lists are empty, so a
+// cleared list never leaves a bare heading behind. /admin always shows it.
+//
 // Field types: text (one line), textarea (one block), paragraphs (blank line
 // between paragraphs), lines (one item per line), code (Python, highlighted).
 
@@ -91,9 +95,9 @@ me = Developer()`,
           },
         ],
       },
-      { key: 'projects', label: 'Projects', lists: ['projects'], fields: [title('Projects')] },
-      { key: 'skills', label: 'Skills', lists: ['skills'], fields: [title('Skills')] },
-      { key: 'experience', label: 'Experience', lists: ['experience'], fields: [title('Experience')] },
+      { key: 'projects', label: 'Projects', lists: ['projects'], hideWhenEmpty: true, fields: [title('Projects')] },
+      { key: 'skills', label: 'Skills', lists: ['skills'], hideWhenEmpty: true, fields: [title('Skills')] },
+      { key: 'experience', label: 'Experience', lists: ['experience'], hideWhenEmpty: true, fields: [title('Experience')] },
       contact,
     ],
   },
@@ -143,9 +147,9 @@ me = Student()`,
           },
         ],
       },
-      { key: 'coursework', label: 'Coursework', lists: ['courses'], fields: [title('Notable coursework')] },
-      { key: 'societies', label: 'Societies', lists: ['societies'], fields: [title('Societies')] },
-      { key: 'volunteering', label: 'Volunteering', lists: ['volunteering'], fields: [title('Volunteering')] },
+      { key: 'coursework', label: 'Coursework', lists: ['courses'], hideWhenEmpty: true, fields: [title('Notable coursework')] },
+      { key: 'societies', label: 'Societies', lists: ['societies'], hideWhenEmpty: true, fields: [title('Societies')] },
+      { key: 'volunteering', label: 'Volunteering', lists: ['volunteering'], hideWhenEmpty: true, fields: [title('Volunteering')] },
       contact,
     ],
   },
@@ -170,13 +174,15 @@ me = Producer()`,
         key: 'credits',
         label: 'My work',
         lists: ['production-orgs', 'productions', 'production-roles'],
+        // Role choices only feed the /admin tick boxes, so they never count
+        hideWhenEmpty: ['production-orgs', 'productions'],
         fields: [
           title('My work'),
           { key: 'orgsTitle', label: 'Organisations heading', type: 'text', default: 'Current organisations' },
         ],
       },
-      { key: 'logos', label: 'Logo strip', lists: ['logos'], fields: [] },
-      { key: 'skills', label: 'Skills', lists: ['production-skills'], fields: [title('Skills')] },
+      { key: 'logos', label: 'Logo strip', lists: ['logos'], hideWhenEmpty: true, fields: [] },
+      { key: 'skills', label: 'Skills', lists: ['production-skills'], hideWhenEmpty: true, fields: [title('Skills')] },
       contact,
     ],
   },
@@ -214,7 +220,7 @@ All this experience has shown me how much of a society's success depends on the 
           },
         ],
       },
-      { key: 'positions', label: 'Positions', lists: ['positions'], fields: [] },
+      { key: 'positions', label: 'Positions', lists: ['positions'], hideWhenEmpty: true, fields: [] },
       {
         key: 'why',
         label: 'Why SecSoc',
@@ -268,6 +274,16 @@ export function sectionOrder(page, saved = '') {
   const movable = page.sections.filter((s) => !s.pinned).map((s) => s.key)
   const kept = saved.split(',').filter((key) => movable.includes(key))
   return [...new Set([...kept, ...movable])]
+}
+
+// The public order: `order` minus sections whose watched lists are all empty
+export function visibleOrder(page, order, lists) {
+  return order.filter((key) => {
+    const section = getSection(page, key)
+    const rule = section?.hideWhenEmpty
+    const watched = rule === true ? section.lists ?? [] : Array.isArray(rule) ? rule : []
+    return watched.length === 0 || watched.some((list) => (lists?.[list]?.length ?? 0) > 0)
+  })
 }
 
 // Where a list is edited in /admin (the first section that shows it)

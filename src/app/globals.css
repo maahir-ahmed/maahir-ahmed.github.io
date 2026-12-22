@@ -22,7 +22,7 @@
     --code-number:   #8aaed4;
     --code-function: #aa9dd6;
     --code-class:    #74bcc1;
-    --code-comment:  #5b636c;
+    --code-comment:  #7f8891; /* 5.0:1 on --code-bg */
 }
 
 /* ─── Light mode ──────────────────────────────────────────── */
@@ -31,15 +31,17 @@
     --secondary-color:      #8a929b;
     --text-primary:         #15181c;
     --text-secondary:       #4f5760;
-    --text-light:           #7a828b;
+    --text-light:           #5f6770; /* AA (4.5:1+) on every light surface */
     --background:           #f4f5f6;
     --background-secondary: #eaecee;
     --surface:              #ffffff;
     --border:               #dadde1;
+    --input-border:         #858d96; /* form fields need 3:1 against their surroundings */
     --shadow:               rgba(21, 24, 28, 0.06);
     --shadow-dark:          rgba(21, 24, 28, 0.14);
     --navbar-bg:            rgba(244, 245, 246, 0.9);
     --tally:                #d92d2f;
+    color-scheme: light;
     --logo-1: #a0603c; --logo-2: #3f7a50; --logo-3: #3a6ea5; --logo-4: #6a55b0; --logo-5: #2d7f85;
 }
 
@@ -49,15 +51,17 @@
     --secondary-color:      #5d656e;
     --text-primary:         #e6e8eb;
     --text-secondary:       #a3abb4;
-    --text-light:           #737c86;
+    --text-light:           #848d97; /* AA (4.5:1+) on every dark surface */
     --background:           #0e1013;
     --background-secondary: #13161a;
     --surface:              #161a1f;
     --border:               #262c33;
+    --input-border:         #5d656e;
     --shadow:               rgba(0, 0, 0, 0.35);
     --shadow-dark:          rgba(0, 0, 0, 0.55);
     --navbar-bg:            rgba(14, 16, 19, 0.88);
     --tally:                #ff4d4f;
+    color-scheme: dark;
     --logo-1: var(--code-keyword); --logo-2: var(--code-string); --logo-3: var(--code-number);
     --logo-4: var(--code-function); --logo-5: var(--code-class);
 }
@@ -95,10 +99,46 @@ a { color: inherit; }
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
-textarea:focus-visible {
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
     outline: 2px solid var(--text-primary);
     outline-offset: 3px;
 }
+
+/* Skip-link and "Back to top" targets take focus without drawing a box */
+main:focus { outline: none; }
+
+/* Read by screen readers, never shown */
+.visually-hidden {
+    position: absolute !important;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+}
+
+/* First Tab stop on every page; hidden until focused */
+.skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 10002;
+    padding: 0.6rem 1rem;
+    background: var(--text-primary);
+    color: var(--background);
+    font-weight: 600;
+    text-decoration: none;
+    border-radius: 3px;
+    transform: translateY(-200%);
+}
+
+.skip-link:focus { transform: none; }
 
 .container {
     max-width: var(--container-max-width);
@@ -142,6 +182,10 @@ textarea:focus-visible {
 .nav-logo { margin-right: auto; }
 
 .nav-logo .logo-text {
+    background: none;
+    border: 0;
+    padding: 0.35rem 0;
+    line-height: 1.4;
     font-family: var(--font-mono);
     font-size: 1.15rem;
     font-weight: 600;
@@ -162,13 +206,18 @@ textarea:focus-visible {
 
 .nav-menu {
     display: flex;
+    align-items: center;
     list-style: none;
     gap: 1.75rem;
 }
 
+/* Flex items, so the active link's tally dot can't shift its text baseline */
+.nav-menu > li { display: flex; }
+
 .nav-link {
     display: inline-flex;
     align-items: center;
+    white-space: nowrap;
     text-decoration: none;
     color: var(--text-secondary);
     font-size: 0.92rem;
@@ -695,7 +744,7 @@ main > section:not(.hero) > .container {
     font-variant-numeric: tabular-nums;
 }
 
-.credits-rows { border-top: 1px solid var(--border); }
+.credits-rows { list-style: none; border-top: 1px solid var(--border); }
 
 .credits-row {
     display: grid;
@@ -722,7 +771,10 @@ main > section:not(.hero) > .container {
     transition: text-decoration-color 0.2s ease;
 }
 
-.credits-row:hover .credit-event { text-decoration-color: currentColor; }
+.credits-row:hover .credit-event,
+.credits-row:focus-visible .credit-event { text-decoration-color: currentColor; }
+
+.credits-row:focus-visible { outline-offset: 2px; }
 
 .credit-role {
     font-size: 0.9rem;
@@ -762,6 +814,7 @@ main > section:not(.hero) > .container {
 }
 
 .logo-scroller-track {
+    list-style: none;
     display: flex;
     width: max-content;
     animation: scroll-logos 22s linear infinite;
@@ -857,6 +910,7 @@ main > section:not(.hero) > .container {
 }
 
 .gallery-grid {
+    list-style: none;
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
     gap: 1rem;
@@ -868,6 +922,9 @@ main > section:not(.hero) > .container {
     background: var(--surface);
     aspect-ratio: 16 / 9;
 }
+
+.gallery-link { display: block; width: 100%; height: 100%; }
+.gallery-link:focus-visible { outline-offset: -2px; }
 
 .gallery-img {
     width: 100%;
@@ -929,7 +986,7 @@ main > section:not(.hero) > .container {
 .form-group textarea {
     width: 100%;
     padding: 0.65rem 0.8rem;
-    border: 1px solid var(--border);
+    border: 1px solid var(--input-border);
     border-radius: 3px;
     font-family: inherit;
     font-size: 1rem;
@@ -939,7 +996,7 @@ main > section:not(.hero) > .container {
 }
 
 .form-group input:focus,
-.form-group textarea:focus { border-color: var(--text-secondary); }
+.form-group textarea:focus { border-color: var(--text-primary); }
 
 .form-group textarea { resize: vertical; min-height: 120px; }
 
@@ -1001,21 +1058,27 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
 .terminal-title { font-size: 0.85rem; font-weight: 500; }
 
 .terminal-close {
+    display: grid;
+    place-items: center;
     background: none;
     border: none;
-    color: #737c86;
+    border-radius: 3px;
+    color: #8b939c;
     font-size: 1.2rem;
     cursor: pointer;
-    width: 20px;
-    height: 20px;
+    width: 28px;
+    height: 28px;
+    margin-right: -0.4rem;
     line-height: 1;
 }
+
+.terminal-close:focus-visible { outline-color: var(--code-text); outline-offset: 0; }
 
 .terminal-close:hover { color: var(--code-text); }
 
 .terminal-content {
     padding: 1rem;
-    height: calc(100% - 40px);
+    height: calc(100% - 45px);
     display: flex;
     flex-direction: column;
 }
@@ -1036,7 +1099,7 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
     margin-bottom: 0.2rem;
     font-size: 0.85rem;
     white-space: pre-wrap;
-    word-break: break-all;
+    overflow-wrap: anywhere; /* break at spaces; split only long tokens like flags */
 }
 
 .terminal-input-line {
@@ -1047,7 +1110,7 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
 }
 
 .terminal-prompt {
-    color: #5b636c;
+    color: var(--code-comment);
     margin-right: 0.5rem;
     font-size: 0.85rem;
     white-space: nowrap;
@@ -1061,8 +1124,13 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
     font-size: 0.85rem;
     outline: none;
     flex: 1;
+    min-width: 0;
     caret-color: #e6e8eb;
 }
+
+/* The bare input draws no outline of its own; light up its row instead */
+.terminal-input-line:focus-within { border-top-color: #8b939c; }
+.terminal-input:focus-visible { outline: none; }
 
 /* ─── CTF Progress ────────────────────────────────────────── */
 .ctf-progress {
@@ -1077,6 +1145,8 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
     z-index: 9999;
     box-shadow: 0 8px 24px var(--shadow);
 }
+
+.progress-stages { list-style: none; }
 
 .progress-header {
     font-weight: 600;
@@ -1115,7 +1185,8 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
     border-radius: 4px;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
     z-index: 10001;
-    color: white;
+    color: #ffffff;
+    background: var(--toast-bg, #1d4ed8);
     display: flex;
     align-items: center;
     justify-content: space-between;
@@ -1124,17 +1195,30 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
     animation: slideInRight 0.25s ease;
 }
 
+/* Each is at least 5.4:1 against the white text */
+.notification-success { --toast-bg: #047857; }
+.notification-error   { --toast-bg: #b91c1c; }
+.notification-info    { --toast-bg: #1d4ed8; }
+
 .notification-close-btn {
+    display: grid;
+    place-items: center;
+    width: 28px;
+    height: 28px;
+    margin: -0.25rem -0.5rem -0.25rem 0;
     background: none;
     border: none;
-    color: rgba(255, 255, 255, 0.7);
-    font-size: 1.2rem;
+    border-radius: 3px;
+    color: #ffffff;
+    opacity: 0.85;
+    font-size: 1.25rem;
     cursor: pointer;
     line-height: 1;
     flex-shrink: 0;
 }
 
-.notification-close-btn:hover { color: white; }
+.notification-close-btn:hover { opacity: 1; }
+.notification-close-btn:focus-visible { outline-color: #ffffff; outline-offset: 0; }
 
 /* ─── Keyframes ───────────────────────────────────────────── */
 @keyframes slideInRight {
@@ -1159,9 +1243,17 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
     .cat-tail-b,
     .cat-sprite.hop,
     .cat-bubble.show { animation: none; }
+    .nav-menu,
+    .nav-menu.active { transition: none; }
 }
 
 /* ─── Responsive ──────────────────────────────────────────── */
+/* Seven links (on /university) still fit on one line down to the hamburger */
+@media (max-width: 1000px) {
+    .nav-container { gap: 1.25rem; }
+    .nav-menu { gap: 1.1rem; }
+}
+
 @media (max-width: 900px) {
     .hero-content { grid-template-columns: minmax(0, 1fr); gap: 3rem; }
     .hero-visual { justify-content: flex-start; }
@@ -1190,11 +1282,18 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
         gap: 0;
         background: var(--background);
         width: 100%;
-        transition: left 0.25s ease;
+        max-height: calc(100dvh - var(--nav-height));
+        overflow-y: auto;
+        /* visibility flips after the slide, so closed links leave the Tab order */
+        visibility: hidden;
+        transition: left 0.25s ease, visibility 0s linear 0.25s;
         border-bottom: 1px solid var(--border);
+        box-shadow: 0 12px 24px var(--shadow);
     }
 
-    .nav-menu.active { left: 0; }
+    .nav-menu { align-items: stretch; }
+    .nav-menu.active { left: 0; visibility: visible; transition: left 0.25s ease; }
+    .nav-link:focus-visible { outline-offset: -2px; }
     .nav-menu li { border-top: 1px solid var(--border); }
     .nav-link { padding: 1rem; width: 100%; }
 
@@ -1226,6 +1325,24 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
         right: 10px; left: 10px;
         min-width: 0; max-width: none;
     }
+
+    .ctf-terminal { height: min(380px, calc(100dvh - var(--nav-height) - 90px)); }
+}
+
+/* The stage list would sit under the terminal on a phone or a short laptop
+   screen; "status" in the terminal lists the stages, so the panel shrinks to
+   its count. */
+@media (max-width: 768px), (max-height: 860px) {
+    .ctf-progress {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 0.6rem 0.9rem;
+    }
+    .ctf-progress .progress-header { margin-bottom: 0; }
+    .ctf-progress .progress-stages { display: none; }
+    .ctf-progress .flags-collected { margin-top: 0; }
 }
 
 /* ─── SecSoc nomination (/secsoc) ─────────────────────────── */
@@ -1441,4 +1558,44 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
     .ss-position { grid-template-columns: 1fr; gap: 1rem; }
     .ss-box-lg { width: 3.25rem; height: 3.25rem; font-size: 1.7rem; }
     .ss-prose .ss-vision { font-size: 1.15rem; }
+}
+
+/* ─── 404 and error screens ───────────────────────────────── */
+.status-page {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    padding: 4rem 0;
+}
+
+.status-content { width: 100%; max-width: 40rem; }
+
+.status-code {
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    color: var(--text-light);
+    margin-bottom: 0.75rem;
+}
+
+.status-title {
+    font-size: clamp(1.9rem, 5vw, 2.75rem);
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+}
+
+.status-body p {
+    color: var(--text-secondary);
+    font-size: 1.05rem;
+    margin-bottom: 0.5rem;
+}
+
+.status-digest { font-family: var(--font-mono); font-size: 0.85rem; }
+
+.status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
 }

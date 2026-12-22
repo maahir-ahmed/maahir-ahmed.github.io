@@ -18,32 +18,42 @@ export default function ProductionEventPage({ production }) {
   return (
     <>
       <Navbar theme={theme} toggleTheme={toggleTheme} navLinks={NAV_LINKS} />
-      <main className="event-page">
+      <main id="main" className="event-page" tabIndex={-1}>
         <div className="container">
 
           <div className="event-header">
-            <Link href="/production" className="event-back">All productions</Link>
+            <Link href="/production" className="event-back"><span aria-hidden="true">← </span>All productions</Link>
             <TournamentLogo production={production} className="event-logo" />
             <p className="event-date">{production.date}</p>
             <h1 className="event-title">{production.event}</h1>
             <p className="event-role">{production.role}</p>
-            <p className="tag-list">{production.tech.join(', ')}</p>
+            {production.tech.length > 0 && <p className="tag-list">{production.tech.join(', ')}</p>}
           </div>
 
-          <div className="event-body">
-            <p className="event-description">{production.description}</p>
-          </div>
+          {production.description && (
+            <div className="event-body">
+              <p className="event-description">{production.description}</p>
+            </div>
+          )}
 
           {production.photos.length > 0 && (
             <div className="event-gallery">
               <h2 className="event-gallery-title">Photos</h2>
-              <div className="gallery-grid">
+              <ul className="gallery-grid">
                 {production.photos.map((src, i) => (
-                  <div key={i} className="gallery-item">
-                    <img src={src} alt={`${production.event}, photo ${i + 1}`} className="gallery-img" />
-                  </div>
+                  <li key={`${i}-${src}`} className="gallery-item">
+                    <a href={src} target="_blank" rel="noreferrer" className="gallery-link">
+                      <img
+                        src={src}
+                        alt={`${production.event}, photo ${i + 1} of ${production.photos.length} (opens full size in a new tab)`}
+                        className="gallery-img"
+                        loading="lazy"
+                        decoding="async"
+                      />
+                    </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           )}
 

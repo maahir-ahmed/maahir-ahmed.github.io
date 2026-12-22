@@ -10,8 +10,9 @@ import TextForm from '../../../../TextForm'
 
 export const dynamic = 'force-dynamic'
 
-export default async function SectionEditor({ params }) {
+export default async function SectionEditor({ params, searchParams }) {
   const { page: pageKey, section: sectionKey } = await params
+  const { saved, deleted } = await searchParams
   const page = getPage(pageKey)
   const section = getSection(page, sectionKey)
   if (!section) notFound()
@@ -33,6 +34,12 @@ export default async function SectionEditor({ params }) {
 
       {section.shared && <p className="admin-hint admin-lead">This section is shared: changes show on every page that has it.</p>}
 
+      {(saved || deleted) && (
+        <p className="admin-banner" role="status">
+          {deleted ? 'Deleted.' : 'Saved. The highlighted tile is the one you just edited.'}
+        </p>
+      )}
+
       {section.fields.length > 0 && (
         <TextForm
           pageKey={page.key}
@@ -46,11 +53,12 @@ export default async function SectionEditor({ params }) {
         <div key={type.key} className="admin-list-block">
           <div className="admin-header">
             <h2>{type.label}</h2>
-            <Link href={`/admin/${type.key}/new`} className="admin-button">New</Link>
+            <Link href={`/admin/${type.key}/new`} className="admin-button">New<span className="visually-hidden"> {type.label.toLowerCase()} item</span></Link>
           </div>
           <SortableList
             items={rows[i].map((row) => ({ id: row.id, title: type.title(row), href: `/admin/${type.key}/${row.id}` }))}
             onReorder={reorder.bind(null, type.key)}
+            highlight={typeof saved === 'string' ? saved : undefined}
           />
         </div>
       ))}

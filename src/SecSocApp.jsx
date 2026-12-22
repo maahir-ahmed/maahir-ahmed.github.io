@@ -36,14 +36,17 @@ export default function SecSocApp({ content }) {
             <h2>{background.title}</h2>
             {background.body.map(para => <p key={para}>{para}</p>)}
           </div>
-          <div className="ss-photos">
-            {lists['secsoc-photos'].map(ph => (
-              <figure key={ph.id}>
-                <img src={ph.src} alt={ph.caption} loading="lazy" />
-                <figcaption>{ph.caption}</figcaption>
-              </figure>
-            ))}
-          </div>
+          {lists['secsoc-photos'].length > 0 && (
+            <div className="ss-photos">
+              {lists['secsoc-photos'].map(ph => (
+                <figure key={ph.id}>
+                  {/* The caption below already says what the photo is */}
+                  <img src={ph.src} alt="" loading="lazy" decoding="async" />
+                  <figcaption>{ph.caption}</figcaption>
+                </figure>
+              ))}
+            </div>
+          )}
         </div>
       </section>
     ),
@@ -122,12 +125,12 @@ export default function SecSocApp({ content }) {
         toggleTheme={toggleTheme}
         navLinks={sortLinks(NAV_LINKS, order)}
       />
-      <main className="ss">
+      <main id="main" className="ss" tabIndex={-1}>
         <section id="home" className="ss-hero">
           <div className="ss-wrap ss-hero-grid">
             <div>
               <div className="profile-image ss-profile">
-                <img src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" />
+                <img src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" width={140} height={140} />
                 <div className="profile-border" />
               </div>
               <h1 className="ss-title">{hero.title}</h1>

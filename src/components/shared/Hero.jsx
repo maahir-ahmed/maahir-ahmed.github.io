@@ -34,7 +34,7 @@ export default function Hero({ text, primaryHref, flag, cat = false }) {
           <div className="hero-visual">
             <div className="profile-section">
               <div className="profile-image">
-                <img src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" />
+                <img src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" width={168} height={168} />
                 <div className="profile-border" />
               </div>
               {cat ? <div className="code-perch"><PixelCat />{code}</div> : code}

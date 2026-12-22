@@ -22,7 +22,11 @@ export default function RootLayout({ children }) {
           rel="stylesheet"
         />
       </head>
-      <body>{children}</body>
+      <body>
+        {/* Every page's <main> carries id="main" */}
+        <a href="#main" className="skip-link">Skip to content</a>
+        {children}
+      </body>
     </html>
   )
 }

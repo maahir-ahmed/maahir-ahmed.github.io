@@ -1,10 +1,17 @@
 import Link from 'next/link'
-import { PAGES } from '../../../lib/pages'
+import { CONTENT_TYPES } from '../../../lib/content-types'
+import { PAGES, adminPathOf } from '../../../lib/pages'
 import { requireAdmin } from '../../../lib/session'
+import AdminNav from '../AdminNav'
 import { logout } from '../actions'
 import '../admin.css'
 
 export const metadata = { title: 'Admin' }
+
+// list type -> key of the page it is edited on, e.g. productions -> production
+const TYPE_PAGES = Object.fromEntries(
+  CONTENT_TYPES.map((type) => [type.key, adminPathOf(type.key).split('/')[3]]),
+)
 
 export default async function AdminLayout({ children }) {
   await requireAdmin()
@@ -13,19 +20,15 @@ export default async function AdminLayout({ children }) {
     <div className="admin-shell">
       <aside className="admin-nav">
         <Link href="/admin" className="admin-brand">Admin</Link>
-        <nav>
-          {PAGES.map((page) => (
-            <Link key={page.key} href={`/admin/pages/${page.key}`}>{page.label}</Link>
-          ))}
-        </nav>
+        <AdminNav pages={PAGES.map(({ key, label }) => ({ key, label }))} typePages={TYPE_PAGES} />
         <div className="admin-nav-footer">
-          <Link href="/" target="_blank">View site ↗</Link>
+          <Link href="/" target="_blank">View site<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></Link>
           <form action={logout}>
             <button type="submit" className="admin-link-button">Sign out</button>
           </form>
         </div>
       </aside>
-      <main className="admin-main">{children}</main>
+      <main id="main" className="admin-main" tabIndex={-1}>{children}</main>
     </div>
   )
 }

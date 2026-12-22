@@ -4,14 +4,27 @@
   --admin-line: #262b33;
   --admin-text: #e7e9ee;
   --admin-muted: #8b93a3;
-  --admin-accent: #4f8cff;
+  --admin-accent: #4f8cff;        /* outlines and borders: 5.5:1 on the panels */
+  --admin-accent-strong: #2f6fe0; /* button fill: 4.7:1 under white text */
+  --admin-input-line: #687080;    /* field edges: 3.5:1, the non-text minimum is 3 */
+  --admin-danger: #ff8a8a;
+  --admin-warn: #f2c14e;
 
   display: flex;
   min-height: 100vh;
   background: var(--admin-bg);
   color: var(--admin-text);
   font-family: Inter, system-ui, sans-serif;
+  color-scheme: dark;
 }
+
+/* The admin is always dark, whatever the site theme says */
+.admin-shell :focus-visible {
+  outline: 2px solid var(--admin-accent);
+  outline-offset: 2px;
+}
+
+.admin-shell main:focus { outline: none; }
 
 .admin-centre {
   align-items: center;
@@ -52,6 +65,12 @@
 .admin-nav a:hover {
   background: var(--admin-panel);
   color: var(--admin-text);
+}
+
+.admin-nav a[aria-current="page"] {
+  background: var(--admin-panel);
+  color: var(--admin-text);
+  box-shadow: inset 2px 0 0 var(--admin-accent);
 }
 
 .admin-nav-footer {
@@ -176,7 +195,7 @@ textarea {
   width: 100%;
   padding: 0.6rem 0.7rem;
   background: var(--admin-bg);
-  border: 1px solid var(--admin-line);
+  border: 1px solid var(--admin-input-line);
   border-radius: 6px;
   color: var(--admin-text);
   font: inherit;
@@ -184,10 +203,25 @@ textarea {
   resize: vertical;
 }
 
-input:focus,
-textarea:focus {
+.admin-shell input:focus,
+.admin-shell textarea:focus {
   outline: 2px solid var(--admin-accent);
   outline-offset: -1px;
+}
+
+.admin-shell [aria-invalid="true"] { border-color: var(--admin-danger); }
+
+.admin-field-error {
+  color: var(--admin-danger);
+  font-size: 0.85rem;
+}
+
+.admin-field-error::before { content: '⚠ '; }
+
+.admin-roles.is-invalid .admin-role-grid {
+  outline: 1px solid var(--admin-danger);
+  outline-offset: 6px;
+  border-radius: 4px;
 }
 
 .admin-hint {
@@ -199,7 +233,7 @@ button,
 .admin-button {
   align-self: flex-start;
   padding: 0.55rem 1.1rem;
-  background: var(--admin-accent);
+  background: var(--admin-accent-strong);
   color: #fff;
   border: none;
   border-radius: 6px;
@@ -209,6 +243,9 @@ button,
   cursor: pointer;
   text-decoration: none;
 }
+
+button:hover:not(:disabled),
+.admin-button:hover { filter: brightness(1.12); }
 
 button:disabled {
   opacity: 0.6;
@@ -223,10 +260,11 @@ button:disabled {
 
 .admin-link-button:hover {
   color: var(--admin-text);
+  filter: none;
 }
 
 .admin-error {
-  color: #ff6b6b;
+  color: var(--admin-danger);
   font-size: 0.88rem;
 }
 
@@ -236,15 +274,23 @@ button:disabled {
   border-top: 1px solid var(--admin-line);
 }
 
-.admin-danger button {
-  background: none;
-  border: 1px solid #a33;
-  color: #ff8080;
+.admin-danger {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
 }
 
-.admin-danger button:hover {
-  background: #a33;
+.admin-danger button {
+  background: none;
+  border: 1px solid #d04848;
+  color: var(--admin-danger);
+}
+
+.admin-danger button:hover:not(:disabled) {
+  background: #b33a3a;
   color: #fff;
+  filter: none;
 }
 
 /* ─── Draggable tiles ─────────────────────────────────────── */
@@ -274,6 +320,22 @@ button:disabled {
 }
 
 .admin-tile-row.is-pinned { opacity: 0.75; }
+
+/* The tile just saved */
+.admin-tile-row.is-saved {
+  border-color: #5ad19a;
+  box-shadow: inset 3px 0 0 #5ad19a;
+}
+
+.admin-tiles.is-saving .drag-handle { cursor: progress; }
+
+.admin-tile-index {
+  align-self: center;
+  min-width: 1.6rem;
+  color: var(--admin-muted);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+}
 
 .drag-handle {
   align-self: stretch;
@@ -312,8 +374,35 @@ button:disabled {
 .admin-list-block .admin-header { margin-bottom: 0.75rem; }
 .admin-list-block h2 { font-size: 1.05rem; font-weight: 600; }
 
-.admin-actions { display: flex; align-items: center; gap: 1rem; }
+.admin-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 0.5rem 1rem; }
 .admin-saved { color: #5ad19a; font-size: 0.88rem; }
+.admin-dirty { color: var(--admin-warn); font-size: 0.88rem; }
+.admin-dirty::before { content: '● '; }
+.admin-form-status { min-height: 1.3em; }
+.admin-shortcut { opacity: 0.8; }
+.admin-order-status { min-height: 1.3em; }
+
+/* Long forms keep Save in reach */
+.admin-sticky-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -1.25rem -1.25rem;
+  padding: 0.85rem 1.25rem;
+  background: var(--admin-panel);
+  border-top: 1px solid var(--admin-line);
+  border-radius: 0 0 10px 10px;
+}
+
+.admin-banner {
+  margin: -0.5rem 0 1.25rem;
+  padding: 0.6rem 0.9rem;
+  border: 1px solid #2f6a51;
+  border-left: 3px solid #5ad19a;
+  border-radius: 6px;
+  background: #11201a;
+  color: var(--admin-text);
+  font-size: 0.9rem;
+}
 
 .admin-code {
   font-family: 'IBM Plex Mono', ui-monospace, monospace;
@@ -359,4 +448,8 @@ button:disabled {
     flex-direction: row;
     flex-wrap: wrap;
   }
+
+  .admin-nav a[aria-current="page"] { box-shadow: inset 0 -2px 0 var(--admin-accent); }
+
+  .admin-header { flex-wrap: wrap; }
 }

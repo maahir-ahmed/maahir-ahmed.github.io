@@ -3,6 +3,12 @@
 // each list belongs to. Order comes from dragging tiles in /admin, which writes
 // `position`, so it is never a form field.
 
+// Strings, not RegExps: field definitions are passed to the client editor as
+// props, which only carries plain values.
+const SLUG_PATTERN = '^[a-z0-9]+(?:-[a-z0-9]+)*$'
+// A site path or an absolute http(s) link, with no spaces
+const URL_PATTERN = /^(\/|https?:\/\/)\S+$/
+
 const timelineFields = [
   { name: 'period', label: 'Period', type: 'text', required: true, hint: 'e.g. Sep 2025 – Present. "Present" adds the red current mark.' },
   { name: 'role', label: 'Role', type: 'text', required: true },
@@ -60,10 +66,10 @@ export const CONTENT_TYPES = [
     model: 'production',
     title: (row) => `${row.year}: ${row.event}`,
     fields: [
-      { name: 'slug', label: 'Slug', type: 'text', required: true, hint: 'URL path, e.g. road-2-opens-4' },
+      { name: 'slug', label: 'Slug', type: 'text', required: true, pattern: SLUG_PATTERN, patternHint: 'use lowercase letters, numbers and single hyphens, e.g. road-2-opens-4', hint: 'URL path, e.g. road-2-opens-4' },
       { name: 'event', label: 'Event', type: 'text', required: true },
       { name: 'date', label: 'Date', type: 'text', required: true, hint: 'Free text, e.g. 25 Apr 2026' },
-      { name: 'year', label: 'Year', type: 'number', required: true, hint: 'Groups the list; order within a year follows the tiles' },
+      { name: 'year', label: 'Year', type: 'number', required: true, min: 2000, max: 2100, hint: 'Groups the list; order within a year follows the tiles' },
       { name: 'role', label: 'Roles', type: 'roles', join: ' / ', required: true },
       { name: 'description', label: 'Description', type: 'textarea', required: true },
       { name: 'tech', label: 'Tech / tags', type: 'list', hint: 'One per line' },
@@ -126,7 +132,7 @@ export const CONTENT_TYPES = [
     fields: [
       { name: 'code', label: 'Course code', type: 'text', required: true },
       { name: 'name', label: 'Course name', type: 'text', required: true },
-      { name: 'grade', label: 'Grade', type: 'number', required: true },
+      { name: 'grade', label: 'Grade', type: 'number', required: true, min: 0, max: 100 },
     ],
   },
   facts('about-facts', 'Facts', 'ABOUT'),
@@ -148,7 +154,7 @@ export const CONTENT_TYPES = [
     title: (row) => row.caption || row.src,
     fields: [
       { name: 'src', label: 'Image path', type: 'text', required: true, hint: 'e.g. /images/AV.jpg' },
-      { name: 'caption', label: 'Caption', type: 'text', required: true, hint: 'Also used as alt text' },
+      { name: 'caption', label: 'Caption', type: 'text', required: true, hint: 'Shown under the photo, and read out as its description' },
     ],
   },
 ]
@@ -161,7 +167,11 @@ export function getContentType(key) {
 // ticked box plus the "Other roles" lines, all under the one name.
 export function coerce(field, raw) {
   if (field.type === 'roles') {
-    const roles = [...new Set([raw].flat().flatMap((value) => String(value ?? '').split('\n')).map((r) => r.trim()).filter(Boolean))]
+    // A typed role containing the join string would split into two on the next
+    // load anyway, so split it now and keep the tick boxes consistent.
+    const parts = [raw].flat().flatMap((value) => String(value ?? '').split('\n'))
+    const split = field.join ? parts.flatMap((part) => part.split(field.join.trim())) : parts
+    const roles = [...new Set(split.map((r) => r.trim()).filter(Boolean))]
     return field.join ? roles.join(field.join) : roles
   }
   if (field.type === 'list') {
@@ -193,13 +203,45 @@ export function present(field, value) {
   return value ?? ''
 }
 
-export function validate(type, data) {
-  const errors = []
+const isEmpty = (value) =>
+  Array.isArray(value) ? value.length === 0 : value === '' || value === null || value === undefined
+
+const same = (a, b) => JSON.stringify(a ?? null) === JSON.stringify(b ?? null)
+
+// One field's problem as a sentence, or null. Takes the coerced value, so the
+// browser (live, before submitting) and the server (authoritative) agree.
+//
+// `previous` is the stored value when editing. Format rules only judge values
+// that changed, so a row saved before a rule existed can still be edited
+// without being forced to change, say, a slug that old links point at.
+export function fieldError(field, value, previous) {
+  if (isEmpty(value)) return field.required ? `${field.label} is required` : null
+  if (previous !== undefined && same(value, previous)) return null
+  if (field.type === 'number') {
+    if (typeof value !== 'number') return `${field.label} must be a number`
+    if (field.min != null && value < field.min) return `${field.label} must be at least ${field.min}`
+    if (field.max != null && value > field.max) return `${field.label} must be at most ${field.max}`
+  }
+  if (field.type === 'url' && !URL_PATTERN.test(value)) {
+    return `${field.label} must start with / or https:// and contain no spaces`
+  }
+  if (field.pattern && !new RegExp(field.pattern).test(value)) {
+    return `${field.label}: ${field.patternHint ?? 'invalid format'}`
+  }
+  return null
+}
+
+// { fieldName: message } for every field with a problem. `previous` is the
+// stored row when editing, or omitted when creating.
+export function fieldErrors(type, data, previous) {
+  const errors = {}
   for (const field of type.fields) {
-    if (!field.required) continue
-    const value = data[field.name]
-    const empty = Array.isArray(value) ? value.length === 0 : value === '' || value === null
-    if (empty) errors.push(`${field.label} is required`)
+    const error = fieldError(field, data[field.name], previous?.[field.name])
+    if (error) errors[field.name] = error
   }
   return errors
+}
+
+export function validate(type, data, previous) {
+  return Object.values(fieldErrors(type, data, previous))
 }

@@ -1,21 +1,34 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
-const COLORS = {
-  success: '#10b981',
-  error: '#ef4444',
-  info: '#3b82f6',
-};
+const DISMISS_MS = 5000;
 
+// Errors interrupt a screen reader (role="alert"); everything else waits its
+// turn. The auto-dismiss timer pauses while the toast is hovered or focused,
+// so a long message can always be finished.
 export default function Notification({ message, type = 'info', onClose }) {
+  const [paused, setPaused] = useState(false);
+
   useEffect(() => {
-    const timer = setTimeout(onClose, 5000);
+    if (paused) return undefined;
+    const timer = setTimeout(onClose, DISMISS_MS);
     return () => clearTimeout(timer);
-  }, [message, onClose]);
+  }, [message, onClose, paused]);
+
+  const kind = ['success', 'error', 'info'].includes(type) ? type : 'info';
 
   return (
-    <div className="notification-toast" style={{ background: COLORS[type] || COLORS.info }}>
+    <div
+      className={`notification-toast notification-${kind}`}
+      role={kind === 'error' ? 'alert' : 'status'}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={() => setPaused(false)}
+    >
       <span>{message}</span>
-      <button onClick={onClose} className="notification-close-btn">&times;</button>
+      <button type="button" onClick={onClose} className="notification-close-btn" aria-label="Dismiss notification">
+        <span aria-hidden="true">&times;</span>
+      </button>
     </div>
   );
 }

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 const DEFAULT_NAV_LINKS = [
   { href: '#home',       label: 'Home'       },
@@ -8,7 +8,7 @@ const DEFAULT_NAV_LINKS = [
 
 function SunIcon() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <circle cx="12" cy="12" r="4" />
       <line x1="12" y1="2" x2="12" y2="5" />
       <line x1="12" y1="19" x2="12" y2="22" />
@@ -24,7 +24,7 @@ function SunIcon() {
 
 function MoonIcon() {
   return (
-    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
     </svg>
   );
@@ -34,12 +34,31 @@ export default function Navbar({ activeSection, theme, toggleTheme, onLogoClick,
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const [logoClicks, setLogoClicks] = useState(0);
+  const hamburgerRef = useRef(null);
+  const menuRef = useRef(null);
+  const openedByKeyboard = useRef(false);
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 50);
+    handleScroll();
     window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
+
+  // The toggle comes after the links in the DOM, so opening the menu from the
+  // keyboard moves focus to the first link (Tab would otherwise skip the menu
+  // entirely). Escape closes it and puts focus back on the toggle.
+  useEffect(() => {
+    if (!menuOpen) return undefined;
+    if (openedByKeyboard.current) menuRef.current?.querySelector('a')?.focus();
+    const onKeyDown = (e) => {
+      if (e.key !== 'Escape') return;
+      setMenuOpen(false);
+      hamburgerRef.current?.focus();
+    };
+    document.addEventListener('keydown', onKeyDown);
+    return () => document.removeEventListener('keydown', onKeyDown);
+  }, [menuOpen]);
 
   const closeMenu = () => setMenuOpen(false);
 
@@ -58,26 +77,31 @@ export default function Navbar({ activeSection, theme, toggleTheme, onLogoClick,
     : {};
 
   return (
-    <nav className="navbar" style={navbarStyle}>
+    <nav className="navbar" style={navbarStyle} aria-label="Main">
       <div className="nav-container">
         <div className="nav-logo">
-          <span
+          {/* A real button, so the CTF's five clicks work from a keyboard too */}
+          <button
+            type="button"
             className="logo-text"
             data-hue={logoClicks ? ((logoClicks - 1) % 5) + 1 : undefined}
             onClick={handleLogoClick}
+            aria-label="Maahir Ahmed"
           >
             &lt;MA&gt;
-          </span>
+          </button>
         </div>
 
-        <ul id="nav-menu" className={`nav-menu${menuOpen ? ' active' : ''}`}>
+        <ul ref={menuRef} id="nav-menu" className={`nav-menu${menuOpen ? ' active' : ''}`}>
           {navLinks.map(({ href, label }) => {
             const isSwitch = href.startsWith('/');
+            const isActive = !isSwitch && activeSection === href.slice(1);
             return (
               <li key={href}>
                 <a
                   href={href}
-                  className={`nav-link${isSwitch ? ' nav-switch' : activeSection === href.slice(1) ? ' active' : ''}`}
+                  className={`nav-link${isSwitch ? ' nav-switch' : isActive ? ' active' : ''}`}
+                  aria-current={isActive ? 'location' : undefined}
                   onClick={closeMenu}
                 >
                   {label}
@@ -89,6 +113,7 @@ export default function Navbar({ activeSection, theme, toggleTheme, onLogoClick,
 
         <div className="nav-controls">
           <button
+            type="button"
             className="theme-toggle"
             onClick={toggleTheme}
             aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}
@@ -101,16 +126,21 @@ export default function Navbar({ activeSection, theme, toggleTheme, onLogoClick,
         </div>
 
         <button
+          ref={hamburgerRef}
           type="button"
           className={`hamburger${menuOpen ? ' active' : ''}`}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
           aria-expanded={menuOpen}
           aria-controls="nav-menu"
-          onClick={() => setMenuOpen(o => !o)}
+          onClick={(e) => {
+            // detail is 0 when Enter or Space "clicked" the button
+            openedByKeyboard.current = e.detail === 0;
+            setMenuOpen(o => !o);
+          }}
         >
-          <span className="bar" />
-          <span className="bar" />
-          <span className="bar" />
+          <span className="bar" aria-hidden="true" />
+          <span className="bar" aria-hidden="true" />
+          <span className="bar" aria-hidden="true" />
         </button>
       </div>
     </nav>

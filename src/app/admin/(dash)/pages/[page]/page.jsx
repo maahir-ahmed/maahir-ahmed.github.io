@@ -24,15 +24,16 @@ export default async function PageSections({ params }) {
     <>
       <div className="admin-header">
         <h1>{page.label}</h1>
-        <Link href={page.path} target="_blank" className="admin-link-button">View page ↗</Link>
+        <Link href={page.path} target="_blank" className="admin-link-button">View page<span aria-hidden="true"> ↗</span><span className="visually-hidden"> (opens in a new tab)</span></Link>
       </div>
 
-      <p className="admin-hint admin-lead">Drag the sections into the order they appear on the page. Open one to edit it.</p>
+      <p className="admin-hint admin-lead">Drag the sections into the order they appear on the page, or focus a handle and use the arrow keys. Open one to edit it. A section whose list is empty is hidden on the site until it has an item.</p>
 
       <ol className="admin-tiles">
         {pinned.map((section) => (
           <li key={section.key} className="admin-tile-row is-pinned">
             <span className="drag-handle" aria-hidden="true" />
+            <span className="admin-tile-index" aria-hidden="true" />
             <Link href={href(section)} className="admin-tile-link">
               <span className="admin-list-title">{section.label}</span>
               <span className="admin-list-meta">Always first</span>

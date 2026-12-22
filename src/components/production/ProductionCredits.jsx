@@ -12,35 +12,44 @@ export default function ProductionCredits({ text, orgs = [], productions = [] })
       <div className="container">
         <h2 className="section-title">{text.title}</h2>
         <div className="credits-grouped">
-          <div className="credits-year-block">
-            <h3 className="credits-year-label">{text.orgsTitle}</h3>
-            <dl className="spec-list">
-              {orgs.map(entry => (
-                <div key={entry.id}>
-                  <dt>
-                    {entry.period.includes('Present') && <span className="tally" aria-label="Current" />}
-                    {entry.org}
-                  </dt>
-                  <dd>{entry.roles.join(', ')}</dd>
-                  <dd className="credit-date">{entry.period}</dd>
-                </div>
-              ))}
-            </dl>
-          </div>
+          {orgs.length > 0 && (
+            <div className="credits-year-block">
+              <h3 className="credits-year-label">{text.orgsTitle}</h3>
+              <dl className="spec-list">
+                {orgs.map(entry => (
+                  <div key={entry.id}>
+                    <dt>
+                      {entry.period.includes('Present') && (
+                        <>
+                          <span className="tally" aria-hidden="true" />
+                          <span className="visually-hidden">Current: </span>
+                        </>
+                      )}
+                      {entry.org}
+                    </dt>
+                    <dd>{entry.roles.join(', ')}</dd>
+                    <dd className="credit-date">{entry.period}</dd>
+                  </div>
+                ))}
+              </dl>
+            </div>
+          )}
 
           {years.map(year => (
             <div key={year} className="credits-year-block">
               <h3 className="credits-year-label">{year}</h3>
-              <div className="credits-rows">
+              <ul className="credits-rows">
                 {grouped[year].map(credit => (
-                  <a key={credit.slug} href={`/production/${credit.slug}`} className="credits-row">
-                    <span className="credit-logo"><TournamentLogo production={credit} className="credit-logo-img" /></span>
-                    <span className="credit-date">{credit.date}</span>
-                    <span className="credit-event">{credit.event}</span>
-                    <span className="credit-role">{credit.role}</span>
-                  </a>
+                  <li key={credit.slug}>
+                    <a href={`/production/${credit.slug}`} className="credits-row">
+                      <span className="credit-logo"><TournamentLogo production={credit} className="credit-logo-img" decorative /></span>
+                      <span className="credit-date">{credit.date}</span>
+                      <span className="credit-event">{credit.event}</span>
+                      <span className="credit-role">{credit.role}</span>
+                    </a>
+                  </li>
                 ))}
-              </div>
+              </ul>
             </div>
           ))}
         </div>

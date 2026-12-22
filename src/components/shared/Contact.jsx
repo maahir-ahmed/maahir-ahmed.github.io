@@ -16,9 +16,9 @@ export default function Contact({ text, showNotification }) {
   const handleSubmit = async (e) => {
     e.preventDefault();
     const data = new FormData(formRef.current);
-    const name = data.get('from_name');
-    const email = data.get('from_email');
-    const message = data.get('message');
+    const name = String(data.get('from_name') ?? '').trim();
+    const email = String(data.get('from_email') ?? '').trim();
+    const message = String(data.get('message') ?? '').trim();
 
     if (!name || !email || !message) {
       showNotification('Please fill in all fields.', 'error');
@@ -76,24 +76,25 @@ export default function Contact({ text, showNotification }) {
                 <dd>
                   <a href={text.linkedinUrl} target="_blank" rel="noreferrer">
                     {text.linkedinLabel}
+                    <span className="visually-hidden"> (opens in a new tab)</span>
                   </a>
                 </dd>
               </div>
             </dl>
           </div>
 
-          <form ref={formRef} onSubmit={handleSubmit} className="contact-form">
+          <form ref={formRef} onSubmit={handleSubmit} className="contact-form" aria-busy={sending}>
             <label className="form-group">
               <span>Name</span>
-              <input type="text" name="from_name" autoComplete="name" required />
+              <input type="text" name="from_name" autoComplete="name" maxLength={200} required />
             </label>
             <label className="form-group">
               <span>Email</span>
-              <input type="email" name="from_email" autoComplete="email" required />
+              <input type="email" name="from_email" autoComplete="email" inputMode="email" maxLength={254} required />
             </label>
             <label className="form-group">
               <span>Message</span>
-              <textarea name="message" rows={5} required />
+              <textarea name="message" rows={5} maxLength={5000} required />
             </label>
             <button type="submit" className="btn btn-primary" disabled={sending}>
               {sending ? 'Sending…' : 'Send message'}

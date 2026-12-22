@@ -108,9 +108,16 @@ export function listFiles() {
   return Object.keys(FILES)
 }
 
+// "./secret.txt" and "~/secret.txt" mean the same file to anyone used to a
+// shell. Only those prefixes are dropped: "../" and absolute paths still miss.
+export function resolveFile(name) {
+  return String(name ?? '').trim().replace(/^(?:\.\/|~\/)+/, '')
+}
+
 export function readFile(name) {
+  const key = resolveFile(name)
   // own-property check so "constructor"/"__proto__" can't be reached
-  return Object.hasOwn(FILES, name) ? FILES[name] : null
+  return Object.hasOwn(FILES, key) ? FILES[key] : null
 }
 
 function normalise(value) {

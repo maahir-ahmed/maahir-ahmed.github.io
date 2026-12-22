@@ -1,14 +1,17 @@
-// A tournament logo, swapping to its dark-mode version when there is one
-export default function TournamentLogo({ production, className }) {
+// A tournament logo, swapping to its dark-mode version when there is one.
+// `decorative` drops the alt text where the event name is already next to it
+// (a credits row), so a screen reader doesn't read the name twice.
+export default function TournamentLogo({ production, className, decorative = false }) {
   const { logo, logoDark, event } = production;
   if (!logo && !logoDark) return null;
+  const alt = decorative ? '' : `${event} logo`;
   if (!logo || !logoDark) {
-    return <img src={logo || logoDark} alt={`${event} logo`} className={className} loading="lazy" />;
+    return <img src={logo || logoDark} alt={alt} className={className} loading="lazy" decoding="async" />;
   }
   return (
     <>
-      <img src={logo} alt={`${event} logo`} className={`${className} logo-for-light`} loading="lazy" />
-      <img src={logoDark} alt={`${event} logo`} className={`${className} logo-for-dark`} loading="lazy" />
+      <img src={logo} alt={alt} className={`${className} logo-for-light`} loading="lazy" decoding="async" />
+      <img src={logoDark} alt={alt} className={`${className} logo-for-dark`} loading="lazy" decoding="async" />
     </>
   );
 }

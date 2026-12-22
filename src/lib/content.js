@@ -1,7 +1,7 @@
 import { getContentType } from './content-types'
 import { prisma } from './db'
 import { highlightPython } from './highlight'
-import { getPage, orderKey, sectionOrder, settingKey } from './pages'
+import { getPage, orderKey, sectionOrder, settingKey, visibleOrder } from './pages'
 
 const byPosition = { position: 'asc' }
 
@@ -55,10 +55,11 @@ export async function getPageContent(pageKey) {
     )
   }
 
+  const lists = Object.fromEntries(typeKeys.map((key, i) => [key, rows[i]]))
   return {
-    order: sectionOrder(page, map[orderKey(page)]),
+    order: visibleOrder(page, sectionOrder(page, map[orderKey(page)]), lists),
     text,
-    lists: Object.fromEntries(typeKeys.map((key, i) => [key, rows[i]])),
+    lists,
   }
 }
 

@@ -8,10 +8,12 @@ export default function Projects({ title, projects = [] }) {
             <article key={project.id} className="project">
               <h3 className="project-title">{project.title}</h3>
               <p className="project-description">{project.description}</p>
-              <p className="tag-list">{project.tech.join(', ')}</p>
+              {project.tech.length > 0 && <p className="tag-list">{project.tech.join(', ')}</p>}
               {project.demo && (
                 <p className="project-links">
-                  <a href={project.demo} target="_blank" rel="noreferrer">Live site</a>
+                  <a href={project.demo} target="_blank" rel="noreferrer">
+                    Live site<span className="visually-hidden"> for {project.title} (opens in a new tab)</span>
+                  </a>
                 </p>
               )}
             </article>

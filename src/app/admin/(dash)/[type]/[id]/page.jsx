@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getContentType, present } from '../../../../../lib/content-types'
 import { prisma } from '../../../../../lib/db'
 import { adminPathOf } from '../../../../../lib/pages'
+import DeleteForm from '../../../DeleteForm'
 import EditForm from '../../../EditForm'
 import { remove } from '../../../actions'
 
@@ -17,7 +18,9 @@ export default async function EditPage({ params }) {
 
   let row = null
   if (!creating) {
-    row = await prisma[type.model].findUnique({ where: { id } })
+    // Scoped, so /admin/societies/<an experience id> is a 404, not a form
+    // whose save could never match
+    row = await prisma[type.model].findFirst({ where: { id, ...(type.scope ?? {}) } })
     if (!row) notFound()
   }
 
@@ -35,7 +38,7 @@ export default async function EditPage({ params }) {
     <>
       <div className="admin-header">
         <h1>{creating ? `New ${type.label.toLowerCase()}` : type.title(row)}</h1>
-        <Link href={adminPathOf(type.key)} className="admin-link-button">Back</Link>
+        <Link href={adminPathOf(type.key)} className="admin-link-button">Back to the list</Link>
       </div>
 
       <EditForm
@@ -45,11 +48,7 @@ export default async function EditPage({ params }) {
         values={values}
       />
 
-      {!creating && (
-        <form action={remove.bind(null, type.key, id)} className="admin-danger">
-          <button type="submit">Delete</button>
-        </form>
-      )}
+      {!creating && <DeleteForm action={remove.bind(null, type.key, id)} title={type.title(row)} />}
     </>
   )
 }

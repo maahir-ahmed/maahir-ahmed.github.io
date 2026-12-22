@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server'
+import { clientKeyFrom, tokenBucket } from '../../../lib/auth'
 import {
   PROGRESS_COOKIE,
   ROLE_COOKIE,
@@ -22,29 +23,9 @@ const COOKIE_OPTIONS = {
 }
 
 // Flag guessing is cheap for us but should not be free: one submission per
-// second per address, bursting to 10.
-const buckets = new Map()
-const BURST = 10
-const REFILL_MS = 1000
-
-function allow(key, now = Date.now()) {
-  const bucket = buckets.get(key) ?? { tokens: BURST, at: now }
-  const gained = Math.floor((now - bucket.at) / REFILL_MS)
-  bucket.tokens = Math.min(BURST, bucket.tokens + gained)
-  if (gained > 0) bucket.at = now
-  if (bucket.tokens <= 0) {
-    buckets.set(key, bucket)
-    return false
-  }
-  bucket.tokens -= 1
-  buckets.set(key, bucket)
-  return true
-}
-
-function clientKey(request) {
-  const forwarded = request.headers.get('x-forwarded-for') ?? ''
-  return forwarded.split(',')[0].trim() || 'unknown'
-}
+// second per address, bursting to 10. Keyed like the admin login, so a forged
+// X-Forwarded-For can neither dodge the limit nor grow the map without bound.
+const allow = tokenBucket({ burst: 10, refillMs: 1000 })
 
 function withWhisper(response) {
   response.headers.set(WHISPER_HEADER, WHISPER_FLAG)
@@ -76,7 +57,7 @@ export async function GET(request) {
 }
 
 export async function POST(request) {
-  if (!allow(clientKey(request))) {
+  if (!allow(clientKeyFrom(request.headers))) {
     return withWhisper(
       NextResponse.json({ error: 'Slow down: too many attempts.' }, { status: 429 }),
     )

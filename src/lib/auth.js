@@ -110,3 +110,48 @@ export const cookieOptions = {
   path: '/',
   maxAge: MAX_AGE_SECONDS,
 }
+
+// Who is asking, for rate limiting. Cloudflare sets cf-connecting-ip itself.
+// The FIRST x-forwarded-for value is whatever the client sent (proxies
+// append), so only the last hop is trusted. `headers` is anything with get().
+export function clientKeyFrom(headers) {
+  const hops = (headers?.get('x-forwarded-for') ?? '').split(',').map((s) => s.trim()).filter(Boolean)
+  return headers?.get('cf-connecting-ip') ?? hops.at(-1) ?? 'unknown'
+}
+
+// A token bucket per key: `burst` requests at once, refilling one per
+// `refillMs`. Memory is bounded: past `maxKeys`, buckets that have refilled
+// completely are forgotten (they behave exactly like a new key), then the
+// oldest go.
+export function tokenBucket({ burst, refillMs, maxKeys = 10_000 }) {
+  const buckets = new Map()
+
+  function prune(now) {
+    for (const [key, bucket] of buckets) {
+      if (buckets.size <= maxKeys) return
+      if (bucket.tokens + (now - bucket.at) / refillMs >= burst) buckets.delete(key)
+    }
+    for (const key of buckets.keys()) {
+      if (buckets.size <= maxKeys) return
+      buckets.delete(key)
+    }
+  }
+
+  function allow(key, now = Date.now()) {
+    const bucket = buckets.get(key) ?? { tokens: burst, at: now }
+    const gained = Math.floor((now - bucket.at) / refillMs)
+    if (gained > 0) {
+      bucket.tokens = Math.min(burst, bucket.tokens + gained)
+      // Keep the part-earned token rather than discarding it
+      bucket.at = bucket.tokens === burst ? now : bucket.at + gained * refillMs
+    }
+    buckets.delete(key) // re-insert so iteration order is least recently used first
+    buckets.set(key, bucket)
+    if (buckets.size > maxKeys) prune(now)
+    if (bucket.tokens <= 0) return false
+    bucket.tokens -= 1
+    return true
+  }
+  allow.size = () => buckets.size
+  return allow
+}
