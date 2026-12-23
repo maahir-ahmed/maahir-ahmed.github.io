@@ -19,6 +19,21 @@ export const EXPORTED_MODELS = [...new Set([...CONTENT_TYPES.map((type) => type.
 export const EXCLUDED_MODELS = {}
 
 const ORDER = { setting: [{ key: 'asc' }] }
+
+// en-CA formats as YYYY-MM-DD. Node ships full ICU with its own time zone
+// data, so this needs no tzdata package in the Alpine image.
+const SYDNEY_DAY = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Australia/Sydney',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+})
+
+// The calendar date in Sydney, so a backup taken in the morning is not named
+// after the previous (UTC) day
+export function sydneyDate(date) {
+  return SYDNEY_DAY.format(date)
+}
 const DEFAULT_ORDER = [{ position: 'asc' }, { id: 'asc' }]
 
 // The value of one cookie from a raw Cookie header
@@ -74,8 +89,7 @@ export async function backupResponse(request, db, now = new Date()) {
     return json({ error: 'The database did not respond. Try again.' }, 503)
   }
 
-  const day = backup.exportedAt.slice(0, 10)
   return json(backup, 200, {
-    'Content-Disposition': `attachment; filename="cms-backup-${day}.json"`,
+    'Content-Disposition': `attachment; filename="cms-backup-${sydneyDate(now)}.json"`,
   })
 }

@@ -7,7 +7,7 @@ process.env.SESSION_SECRET = 's'.repeat(48)
 process.env.ADMIN_PASSWORD_HASH = 'feedfacecafebeef:' + 'ab'.repeat(64)
 
 const { cookieName, createToken, sign } = await import('./auth.js')
-const { BACKUP_FORMAT, EXCLUDED_MODELS, EXPORTED_MODELS, backupResponse, cookieFrom } = await import('./backup.js')
+const { BACKUP_FORMAT, EXCLUDED_MODELS, EXPORTED_MODELS, backupResponse, cookieFrom, sydneyDate } = await import('./backup.js')
 
 const NOW = new Date('2026-12-23T01:02:03.000Z')
 
@@ -84,6 +84,30 @@ test('with a session it downloads every content table as JSON, uncached', async 
   // A backup keeps admin-only fields that the public pages omit
   assert.equal(body.tables.project[0].github, 'https://github.com/example/site')
   assert.deepEqual(body.tables.setting, [{ key: 'hero.name', value: 'Maahir Ahmed' }])
+})
+
+test('the filename uses the Sydney date, which runs ahead of UTC around midnight', async () => {
+  const cases = [
+    // AEDT (UTC+11): Sydney midnight is 13:00 UTC the day before
+    ['2026-12-23T12:59:59.000Z', '2026-12-23'],
+    ['2026-12-23T13:00:00.000Z', '2026-12-24'],
+    ['2026-12-23T23:59:59.000Z', '2026-12-24'],
+    ['2026-12-24T00:00:00.000Z', '2026-12-24'],
+    // AEST (UTC+10) in winter
+    ['2026-07-01T13:59:59.000Z', '2026-07-01'],
+    ['2026-07-01T14:00:00.000Z', '2026-07-02'],
+    // New Year in Sydney while UTC is still in the old year
+    ['2026-12-31T13:30:00.000Z', '2027-01-01'],
+  ]
+  for (const [iso, day] of cases) {
+    const now = new Date(iso)
+    assert.equal(sydneyDate(now), day, iso)
+    const { db } = fakeDb()
+    const response = await backupResponse(request(`${cookieName}=${createToken(now.getTime())}`), db, now)
+    assert.equal(response.headers.get('content-disposition'), `attachment; filename="cms-backup-${day}.json"`, iso)
+    // exportedAt stays an exact UTC instant
+    assert.equal((await response.json()).exportedAt, iso)
+  }
 })
 
 test('the export never contains the password hash, the session secret or the session token', async () => {
