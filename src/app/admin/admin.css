@@ -323,7 +323,11 @@
   z-index: 1;
 }
 
-.admin-tile-row.is-pinned { opacity: 0.75; }
+/* Pinned rows look dimmed, but text keeps 4.5:1. Opacity on the whole row
+   took the muted "Always first" note to 3.8:1, so only the panel and the
+   title (8.6:1 at this opacity) are faded. */
+.admin-tile-row.is-pinned { background: color-mix(in srgb, var(--admin-panel) 75%, var(--admin-bg)); }
+.admin-tile-row.is-pinned .admin-list-title { opacity: 0.75; }
 
 /* The tile just saved */
 .admin-tile-row.is-saved {
@@ -384,7 +388,6 @@
 .admin-dirty { color: var(--admin-warn); font-size: 0.88rem; }
 .admin-dirty::before { content: '● '; }
 .admin-form-status { min-height: 1.3em; }
-.admin-shortcut { opacity: 0.8; }
 .admin-order-status { min-height: 1.3em; }
 
 /* Long forms keep Save in reach */

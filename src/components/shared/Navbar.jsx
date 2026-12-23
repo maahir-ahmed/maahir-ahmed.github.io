@@ -80,13 +80,15 @@ export default function Navbar({ activeSection, theme, toggleTheme, onLogoClick,
     <nav className="navbar" style={navbarStyle} aria-label="Main">
       <div className="nav-container">
         <div className="nav-logo">
-          {/* A real button, so the CTF's five clicks work from a keyboard too */}
+          {/* A real button, so the CTF's five clicks work from a keyboard too.
+              The name starts with the visible "MA" (WCAG 2.5.3 label in name),
+              so a speech user can say what they see. */}
           <button
             type="button"
             className="logo-text"
             data-hue={logoClicks ? ((logoClicks - 1) % 5) + 1 : undefined}
             onClick={handleLogoClick}
-            aria-label="Maahir Ahmed"
+            aria-label="MA, Maahir Ahmed"
           >
             &lt;MA&gt;
           </button>
