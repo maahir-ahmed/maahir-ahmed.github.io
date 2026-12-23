@@ -13,6 +13,9 @@ const TYPE_PAGES = Object.fromEntries(
   CONTENT_TYPES.map((type) => [type.key, adminPathOf(type.key).split('/')[3]]),
 )
 
+// This check covers full page loads only. On client navigation Next renders
+// just the segments that changed and skips this layout, so every page under
+// (dash) calls requireAdmin() itself as well (see admin-auth.test.mjs).
 export default async function AdminLayout({ children }) {
   await requireAdmin()
 

@@ -1,7 +1,10 @@
 import Link from 'next/link'
 import { PAGES } from '../../../lib/pages'
+import { requireAdmin } from '../../../lib/session'
 
-export default function AdminHome() {
+export default async function AdminHome() {
+  await requireAdmin()
+
   return (
     <>
       <div className="admin-header">

@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation'
 import { getContentType, present } from '../../../../../lib/content-types'
 import { prisma } from '../../../../../lib/db'
 import { adminPathOf } from '../../../../../lib/pages'
+import { requireAdmin } from '../../../../../lib/session'
 import DeleteForm from '../../../DeleteForm'
 import EditForm from '../../../EditForm'
 import { remove } from '../../../actions'
@@ -10,6 +11,7 @@ import { remove } from '../../../actions'
 export const dynamic = 'force-dynamic'
 
 export default async function EditPage({ params }) {
+  await requireAdmin()
   const { type: typeKey, id } = await params
   const type = getContentType(typeKey)
   if (!type) notFound()

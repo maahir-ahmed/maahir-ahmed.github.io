@@ -2,12 +2,14 @@ import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { settingsMap } from '../../../../../lib/content'
 import { getPage, getSection, orderKey, sectionOrder } from '../../../../../lib/pages'
+import { requireAdmin } from '../../../../../lib/session'
 import { reorderSections } from '../../../actions'
 import SortableList from '../../../SortableList'
 
 export const dynamic = 'force-dynamic'
 
 export default async function PageSections({ params }) {
+  await requireAdmin()
   const { page: pageKey } = await params
   const page = getPage(pageKey)
   if (!page) notFound()

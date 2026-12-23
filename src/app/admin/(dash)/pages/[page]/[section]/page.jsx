@@ -4,6 +4,7 @@ import { getContentType } from '../../../../../../lib/content-types'
 import { settingsMap, sectionText } from '../../../../../../lib/content'
 import { prisma } from '../../../../../../lib/db'
 import { getPage, getSection } from '../../../../../../lib/pages'
+import { requireAdmin } from '../../../../../../lib/session'
 import { reorder } from '../../../../actions'
 import SortableList from '../../../../SortableList'
 import TextForm from '../../../../TextForm'
@@ -11,6 +12,7 @@ import TextForm from '../../../../TextForm'
 export const dynamic = 'force-dynamic'
 
 export default async function SectionEditor({ params, searchParams }) {
+  await requireAdmin()
   const { page: pageKey, section: sectionKey } = await params
   const { saved, deleted } = await searchParams
   const page = getPage(pageKey)

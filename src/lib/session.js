@@ -7,8 +7,9 @@ export async function isAuthenticated() {
   return verifyToken(store.get(cookieName)?.value)
 }
 
-// Every server action calls this. The admin layout check alone is not enough:
-// actions are addressable endpoints and can be invoked directly.
+// Every server action, admin page and admin route handler calls this. The
+// admin layout check alone is not enough: actions are addressable endpoints,
+// and a client navigation request renders the page without the layout.
 export async function requireAdmin() {
   if (!(await isAuthenticated())) redirect('/admin/login')
 }
