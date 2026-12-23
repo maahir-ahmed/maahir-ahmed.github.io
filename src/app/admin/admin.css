@@ -181,7 +181,10 @@
   gap: 0.35rem;
 }
 
-label {
+/* Element selectors are scoped with :where() so they add no specificity: the
+   .admin-* class rules below still win as before, and nothing reaches the
+   public pages, which keep this stylesheet loaded after client navigation. */
+:where(.admin-shell) label {
   font-size: 0.85rem;
   color: var(--admin-muted);
 }
@@ -190,8 +193,8 @@ label {
   color: var(--admin-accent);
 }
 
-input,
-textarea {
+:where(.admin-shell) input,
+:where(.admin-shell) textarea {
   width: 100%;
   padding: 0.6rem 0.7rem;
   background: var(--admin-bg);
@@ -229,7 +232,7 @@ textarea {
   color: var(--admin-muted);
 }
 
-button,
+:where(.admin-shell) button,
 .admin-button {
   align-self: flex-start;
   padding: 0.55rem 1.1rem;
@@ -244,10 +247,10 @@ button,
   text-decoration: none;
 }
 
-button:hover:not(:disabled),
+:where(.admin-shell) button:hover:not(:disabled),
 .admin-button:hover { filter: brightness(1.12); }
 
-button:disabled {
+:where(.admin-shell) button:disabled {
   opacity: 0.6;
   cursor: progress;
 }
@@ -337,7 +340,7 @@ button:disabled {
   font-variant-numeric: tabular-nums;
 }
 
-.drag-handle {
+:where(.admin-shell) .drag-handle {
   align-self: stretch;
   display: grid;
   place-items: center;
@@ -351,8 +354,9 @@ button:disabled {
   touch-action: none; /* a finger drags the tile instead of scrolling */
 }
 
-.drag-handle svg { width: 10px; height: 16px; fill: currentColor; }
-.drag-handle:hover, .drag-handle:focus-visible { color: var(--admin-text); background: var(--admin-line); }
+:where(.admin-shell) .drag-handle svg { width: 10px; height: 16px; fill: currentColor; }
+:where(.admin-shell) .drag-handle:hover,
+:where(.admin-shell) .drag-handle:focus-visible { color: var(--admin-text); background: var(--admin-line); }
 .is-dragging .drag-handle { cursor: grabbing; }
 
 .admin-tile-link {
