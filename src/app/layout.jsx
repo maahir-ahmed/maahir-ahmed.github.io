@@ -1,8 +1,20 @@
+import { SITE_URL, metadataFor } from '../lib/seo'
 import './globals.css'
 
-export const metadata = {
+// Defaults for pages without their own (the 404 and error screens). Public
+// pages build theirs from their hero text; see pageMetadata in lib/content.js.
+const defaults = metadataFor({
   title: 'Maahir Ahmed - Computer Science Student',
   description: 'Passionate about cybersecurity, technology, audio-visual production and rock climbing.',
+  path: '/',
+})
+
+// No canonical or og:url here, so a 404 never claims to be the home page
+export const metadata = {
+  metadataBase: new URL(SITE_URL),
+  ...defaults,
+  alternates: undefined,
+  openGraph: { ...defaults.openGraph, url: undefined },
 }
 
 export default function RootLayout({ children }) {

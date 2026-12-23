@@ -1,14 +1,17 @@
+import { cache } from 'react'
 import { getContentType } from './content-types'
 import { prisma } from './db'
 import { highlightPython } from './highlight'
-import { getPage, orderKey, sectionOrder, settingKey, visibleOrder } from './pages'
+import { getPage, getSection, orderKey, sectionOrder, settingKey, visibleOrder } from './pages'
+import { metadataFor, summarise } from './seo'
 
 const byPosition = { position: 'asc' }
 
-export async function settingsMap() {
+// cache(): a page and its generateMetadata share one query per request
+export const settingsMap = cache(async () => {
   const rows = await prisma.setting.findMany()
   return Object.fromEntries(rows.map((row) => [row.key, row.value]))
-}
+})
 
 // Multi-line settings hold one item per line.
 export function lines(value) {
@@ -64,6 +67,29 @@ export async function getPageContent(pageKey) {
   }
 }
 
-export async function getProduction(slug) {
-  return prisma.production.findUnique({ where: { slug } })
+export const getProduction = cache(async (slug) => prisma.production.findUnique({ where: { slug } }))
+
+// Raw text of one section, e.g. the hero's name and description
+export async function sectionValues(pageKey, sectionKey) {
+  const page = getPage(pageKey)
+  return sectionText(page, getSection(page, sectionKey), await settingsMap())
+}
+
+// Title and description from the page's own hero, so they follow edits in /admin
+export async function pageMetadata(pageKey) {
+  const page = getPage(pageKey)
+  const hero = await sectionValues(pageKey, 'hero')
+  return metadataFor({ title: `${hero.name} - ${hero.subtitle}`, description: hero.description, path: page.path })
+}
+
+export async function productionMetadata(slug) {
+  const production = await getProduction(slug)
+  if (!production) return {}
+  const name = (await sectionValues('home', 'hero')).name
+  return metadataFor({
+    title: `${production.event} - ${name}`,
+    description: summarise(production.description) || `${production.role} at ${production.event}, ${production.date}`,
+    path: `/production/${production.slug}`,
+    image: production.photos[0],
+  })
 }
