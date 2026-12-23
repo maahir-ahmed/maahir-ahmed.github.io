@@ -38,6 +38,7 @@ export function sectionText(page, section, map) {
 export async function getPageContent(pageKey) {
   const page = getPage(pageKey)
   const typeKeys = [...new Set(page.sections.flatMap((s) => s.lists ?? []))]
+    .filter((key) => !getContentType(key).adminOnly)
 
   const [map, ...rows] = await Promise.all([
     settingsMap(),

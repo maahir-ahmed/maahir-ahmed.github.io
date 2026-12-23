@@ -247,7 +247,8 @@
   text-decoration: none;
 }
 
-:where(.admin-shell) button:hover:not(:disabled),
+/* Zero specificity, so .admin-link-button:hover and .admin-danger can turn it off */
+:where(.admin-shell button:hover:not(:disabled)),
 .admin-button:hover { filter: brightness(1.12); }
 
 :where(.admin-shell) button:disabled {

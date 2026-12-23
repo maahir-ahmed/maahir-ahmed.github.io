@@ -104,6 +104,8 @@ export const CONTENT_TYPES = [
     key: 'production-roles',
     label: 'Role choices',
     model: 'role',
+    // Only feeds the /admin tick boxes, so public pages never load it
+    adminOnly: true,
     title: (row) => row.name,
     fields: [{ name: 'name', label: 'Role', type: 'text', required: true, hint: 'Shows as a tick box on productions and organisations' }],
   },

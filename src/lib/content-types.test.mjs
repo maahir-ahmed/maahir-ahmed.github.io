@@ -143,3 +143,15 @@ test('the seeded production slugs and image paths all pass validation', async ()
   const imgs = [...seed.matchAll(/img: '([^']+)'/g)].map((m) => m[1])
   for (const img of imgs) assert.equal(fieldError(fieldOf('logos', 'img'), img), null, img)
 })
+
+test('admin-only lists never decide whether a public section shows', () => {
+  const adminOnly = CONTENT_TYPES.filter((type) => type.adminOnly).map((type) => type.key)
+  assert.deepEqual(adminOnly, ['production-roles'])
+  for (const page of PAGES) {
+    for (const section of page.sections) {
+      const rule = section.hideWhenEmpty
+      const watched = rule === true ? section.lists ?? [] : Array.isArray(rule) ? rule : []
+      for (const key of adminOnly) assert.equal(watched.includes(key), false, `${page.key}.${section.key} watches ${key}`)
+    }
+  }
+})
