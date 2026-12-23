@@ -11,6 +11,7 @@ export default function ProductionLogoScroller({ logos = [] }) {
         {copies.flatMap(copy => logos.map(logo => (
           <li key={`${copy}-${logo.id}`} className="logo-scroller-item" aria-hidden={copy > 0 || undefined}>
             {logo.img
+              // eslint-disable-next-line @next/next/no-img-element -- a path typed in /admin (any size, may be off-site), sized by CSS
               ? <img src={logo.img} alt={copy > 0 ? '' : logo.name} className={`logo-scroller-img${logo.invert ? ' logo-invert' : ''}`} decoding="async" />
               : <span className="logo-scroller-text">{logo.name}</span>
             }

@@ -1,6 +1,7 @@
 'use client'
 
 import { Fragment, useMemo } from 'react';
+import Image from 'next/image';
 import Link from 'next/link';
 import Navbar from './components/shared/Navbar';
 import Footer from './components/shared/Footer';
@@ -41,6 +42,7 @@ export default function SecSocApp({ content }) {
               {lists['secsoc-photos'].map(ph => (
                 <figure key={ph.id}>
                   {/* The caption below already says what the photo is */}
+                  {/* eslint-disable-next-line @next/next/no-img-element -- a path typed in /admin (any size, may be off-site), sized by CSS */}
                   <img src={ph.src} alt="" loading="lazy" decoding="async" />
                   <figcaption>{ph.caption}</figcaption>
                 </figure>
@@ -77,6 +79,7 @@ export default function SecSocApp({ content }) {
           </div>
           <figure className="ss-feature">
             <div className="ss-feature-media">
+              {/* eslint-disable-next-line @next/next/no-img-element -- already a hand-made 800/1600 webp srcset */}
               <img
                 src="/images/SecSocBSides-1600.webp"
                 srcSet="/images/SecSocBSides-800.webp 800w, /images/SecSocBSides-1600.webp 1600w"
@@ -130,7 +133,7 @@ export default function SecSocApp({ content }) {
           <div className="ss-wrap ss-hero-grid">
             <div>
               <div className="profile-image ss-profile">
-                <img src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" width={140} height={140} />
+                <Image src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" width={140} height={140} loading="eager" />
                 <div className="profile-border" />
               </div>
               <h1 className="ss-title">{hero.title}</h1>

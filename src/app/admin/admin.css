@@ -410,7 +410,7 @@
 }
 
 .admin-code {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: var(--font-plex-mono), ui-monospace, monospace;
   font-size: 0.85rem;
   white-space: pre;
   overflow-x: auto;

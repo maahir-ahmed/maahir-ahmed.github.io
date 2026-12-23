@@ -1,3 +1,4 @@
+import Image from 'next/image';
 import CodeBlock from './CodeBlock';
 import PixelCat from '../main/PixelCat';
 
@@ -34,7 +35,7 @@ export default function Hero({ text, primaryHref, flag, cat = false }) {
           <div className="hero-visual">
             <div className="profile-section">
               <div className="profile-image">
-                <img src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" width={168} height={168} />
+                <Image src="/profile.jpg" alt="Maahir Ahmed" className="profile-photo" width={168} height={168} loading="eager" />
                 <div className="profile-border" />
               </div>
               {cat ? <div className="code-perch"><PixelCat />{code}</div> : code}

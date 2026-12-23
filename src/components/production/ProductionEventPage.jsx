@@ -43,6 +43,7 @@ export default function ProductionEventPage({ production }) {
                 {production.photos.map((src, i) => (
                   <li key={`${i}-${src}`} className="gallery-item">
                     <a href={src} target="_blank" rel="noreferrer" className="gallery-link">
+                      {/* eslint-disable-next-line @next/next/no-img-element -- a path typed in /admin (any size, may be off-site), sized by CSS */}
                       <img
                         src={src}
                         alt={`${production.event}, photo ${i + 1} of ${production.photos.length} (opens full size in a new tab)`}
