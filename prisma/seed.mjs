@@ -122,6 +122,17 @@ const volunteering = [
 
 const productions = [
   {
+    slug: 'hsp-productions-splash-fest-26',
+    event: 'Splash Fest 26',
+    date: '20 Dec 2026',
+    year: 2026,
+    role: 'Tournament Referee',
+    description:
+      'Tournament referee for Splash Fest 26, an online Marvel Rivals tournament run by HSP Productions.',
+    tech: ['Marvel Rivals', 'Esports'],
+    photos: [],
+  },
+  {
     slug: 'french-embassy-gen-g-women-in-esports-showmatch',
     event: 'French Embassy x Gen.G Women in Esports Showmatch',
     date: '11 Dec 2026',
