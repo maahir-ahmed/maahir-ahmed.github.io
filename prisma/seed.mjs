@@ -243,6 +243,17 @@ const productions = [
     photos: [],
   },
   {
+    slug: 'flash-oceania-classic-showmatch',
+    event: 'FLASH Oceania: Oceanic League Classic Showmatch',
+    date: 'Aug 2026',
+    year: 2026,
+    role: 'Game Observer / Technical Production Assistant',
+    description:
+      'Game observer and technical production assistant at Lowkii Studios (Sydney) for the live broadcast of the Oceanic League Classic Showmatch presented by FLASH Oceania, the Riot Games-partnered League of Legends pathway into the LCP run by REKT and lowkii.',
+    tech: ['League of Legends', 'Live Broadcast', 'Esports', 'Studio'],
+    photos: [],
+  },
+  {
     slug: 'txg-valorant-circuit-invitational',
     event: 'TXG Valorant Circuit: Invitational',
     date: '24 Jul – 2 Aug 2026',
@@ -575,6 +586,7 @@ const tournamentLogos = {
   'waveoce-smash-con-sunday': pair('wave-oce-2026'),
   'ocl-ascension': pair('ocl-ascension'),
   'oceanic-champions-league-2026': [L('ocl')],
+  'flash-oceania-classic-showmatch': pair('flash-oceania'),
   'french-embassy-gen-g-women-in-esports-showmatch': [L('geng')],
   'vct-2027-pacific-kickoff-oceania-open-qualifier': pair('vct-2027-kickoff-oceania'),
   'waveoce-breakwater-open': pair('breakwater-open'),
