@@ -1237,7 +1237,6 @@ html { -ms-overflow-style: none; scrollbar-width: none; }
 @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     .hero-enter,
-    .logo-scroller-track,
     .notification-toast,
     .theme-icon,
     .cat-eyes,
