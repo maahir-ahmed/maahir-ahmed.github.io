@@ -142,6 +142,8 @@ test('the seeded production slugs and image paths all pass validation', async ()
   for (const slug of slugs) assert.equal(fieldError(fieldOf('productions', 'slug'), slug), null, slug)
   const imgs = [...seed.matchAll(/img: '([^']+)'/g)].map((m) => m[1])
   for (const img of imgs) assert.equal(fieldError(fieldOf('logos', 'img'), img), null, img)
+  const darks = [...seed.matchAll(/imgDark: '([^']+)'/g)].map((m) => m[1])
+  for (const img of darks) assert.equal(fieldError(fieldOf('logos', 'imgDark'), img), null, img)
 })
 
 test('admin-only lists never decide whether a public section shows', () => {

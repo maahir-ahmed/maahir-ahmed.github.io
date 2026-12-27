@@ -534,13 +534,19 @@ const productionOrgs = [
 ]
 
 const logos = [
-  { name: 'UNSW ESports Society', img: '/logos/unsw-esports.webp' },
-  { name: 'UNSW', img: '/logos/unsw.png', invert: true },
-  { name: 'Oceanic Prodigies', img: null },
-  { name: 'TXG', img: '/logos/txg.webp' },
   { name: 'WaveOCE', img: '/logos/waveoce.webp', invert: true },
-  { name: 'AUEC', img: null },
+  { name: 'Oceanic Champions League', img: '/productions/logos/ocl-ascension-light.webp', imgDark: '/productions/logos/ocl-ascension-dark.webp' },
+  { name: 'FLASH Oceania', img: '/productions/logos/flash-oceania-light.webp', imgDark: '/productions/logos/flash-oceania-dark.webp' },
+  { name: 'VCT 2027 Pacific Kickoff: Oceania', img: '/productions/logos/vct-2027-kickoff-oceania-light.webp', imgDark: '/productions/logos/vct-2027-kickoff-oceania-dark.webp' },
+  { name: 'Gen.G', img: '/productions/logos/geng.webp' },
   { name: 'Fortress Grassroots Esports', img: '/logos/fge.webp' },
+  { name: 'EZmode', img: '/productions/logos/ezmode-light.webp', imgDark: '/productions/logos/ezmode-dark.webp' },
+  { name: 'Oceanic Prodigies', img: '/productions/logos/oceanic-prodigies-dark.webp', invert: true },
+  { name: 'Road 2', img: '/productions/logos/road-2-new-dawn.webp' },
+  { name: 'TXG', img: '/logos/txg.webp' },
+  { name: 'UNSW ESports Society', img: '/logos/unsw-esports.webp' },
+  { name: 'AUEC', img: '/logos/auec-light.webp', imgDark: '/logos/auec-dark.webp' },
+  { name: 'AEWT Sydney 2026', img: '/productions/logos/aewt-sydney-2026.webp' },
 ]
 
 const positions = [

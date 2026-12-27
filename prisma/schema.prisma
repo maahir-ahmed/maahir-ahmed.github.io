@@ -97,6 +97,7 @@ model Logo {
   id       String  @id @default(cuid())
   name     String
   img      String?
+  imgDark  String?
   invert   Boolean @default(false)
   position Int     @default(0)
 

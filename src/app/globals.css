@@ -833,6 +833,7 @@ main > section:not(.hero) > .container {
 .logo-scroller-img {
     height: 30px;
     width: auto;
+    max-width: 140px;
     object-fit: contain;
     opacity: 0.5;
     filter: grayscale(1);

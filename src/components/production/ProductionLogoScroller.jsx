@@ -1,3 +1,21 @@
+function ScrollerLogo({ logo, alt }) {
+  const { img, imgDark, invert, name } = logo;
+  if (!img && !imgDark) return <span className="logo-scroller-text">{name}</span>;
+  // Logos are paths typed in /admin (any size, may be off-site), sized by CSS
+  if (!img || !imgDark) {
+    // eslint-disable-next-line @next/next/no-img-element -- see above
+    return <img src={img || imgDark} alt={alt} className={`logo-scroller-img${invert ? ' logo-invert' : ''}`} decoding="async" />;
+  }
+  return (
+    <>
+      {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
+      <img src={img} alt={alt} className="logo-scroller-img logo-for-light" decoding="async" />
+      {/* eslint-disable-next-line @next/next/no-img-element -- see above */}
+      <img src={imgDark} alt={alt} className="logo-scroller-img logo-for-dark" decoding="async" />
+    </>
+  );
+}
+
 export default function ProductionLogoScroller({ logos = [] }) {
   if (logos.length === 0) return null;
   // Four copies: the track loops by scrolling a quarter of its width (one
@@ -7,14 +25,11 @@ export default function ProductionLogoScroller({ logos = [] }) {
 
   return (
     <div className="logo-scroller-wrapper">
-      <ul className="logo-scroller-track">
+      {/* 3s per logo keeps the speed steady as the list grows */}
+      <ul className="logo-scroller-track" style={{ animationDuration: `${Math.max(22, logos.length * 3)}s` }}>
         {copies.flatMap(copy => logos.map(logo => (
           <li key={`${copy}-${logo.id}`} className="logo-scroller-item" aria-hidden={copy > 0 || undefined}>
-            {logo.img
-              // eslint-disable-next-line @next/next/no-img-element -- a path typed in /admin (any size, may be off-site), sized by CSS
-              ? <img src={logo.img} alt={copy > 0 ? '' : logo.name} className={`logo-scroller-img${logo.invert ? ' logo-invert' : ''}`} decoding="async" />
-              : <span className="logo-scroller-text">{logo.name}</span>
-            }
+            <ScrollerLogo logo={logo} alt={copy > 0 ? '' : logo.name} />
           </li>
         )))}
       </ul>
