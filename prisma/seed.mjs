@@ -133,6 +133,17 @@ const productions = [
     photos: [],
   },
   {
+    slug: 'ocl-ascension',
+    event: 'OCL Ascension',
+    date: '20 Nov – 20 Dec 2026',
+    year: 2026,
+    role: 'Producer / In-Game Director',
+    description:
+      'Producer and in-game director for the live broadcast of OCL Ascension, a 32-team League of Legends tournament for Oceania presented by EZmode and Oceanic Champions League with prizing supported by Riot Games.',
+    tech: ['League of Legends', 'vMix', 'Live Broadcast', 'Esports'],
+    photos: [],
+  },
+  {
     slug: 'french-embassy-gen-g-women-in-esports-showmatch',
     event: 'French Embassy x Gen.G Women in Esports Showmatch',
     date: '11 Dec 2026',
@@ -207,6 +218,17 @@ const productions = [
     description:
       'Main observer for the live broadcast of Ezmode Turbo Tuesday 2, an online VALORANT tournament run by Ezmode.',
     tech: ['VALORANT', 'Live Broadcast', 'Esports'],
+    photos: [],
+  },
+  {
+    slug: 'oceanic-champions-league-2026',
+    event: 'Oceanic Champions League 2026',
+    date: '11 Jul – 23 Aug 2026',
+    year: 2026,
+    role: 'Producer / In-Game Director / Main Observer / Replay Operator',
+    description:
+      'Producer, in-game director, main observer, and replay operator for the live broadcast of Oceanic Champions League 2026 (Season 1), a 16-team grassroots League of Legends tournament for Oceania featuring Bo2 group stages and double-elimination Fearless Draft playoffs.',
+    tech: ['League of Legends', 'vMix', 'Live Broadcast', 'Esports'],
     photos: [],
   },
   {
@@ -529,7 +551,7 @@ const photos = [
 
 const roles = [
   'Main Observer', 'Cinematic Observer', 'POV Observer', 'Freecam Operator', 'Replay Operator', 'GFX Operator',
-  'Producer', 'Director', 'Technical Director', 'Production Lead', 'Tournament Referee',
+  'Producer', 'Director', 'In-Game Director', 'Technical Director', 'Production Lead', 'Tournament Referee',
 ].map((name) => ({ name }))
 
 // Tournament logos (files in public/productions/logos), by production slug
@@ -551,6 +573,8 @@ const tournamentLogos = {
   'wave-oce-smashcon': pair('wave-oce-2026'),
   'waveoce-smash-con-saturday': pair('wave-oce-2026'),
   'waveoce-smash-con-sunday': pair('wave-oce-2026'),
+  'ocl-ascension': pair('ocl-ascension'),
+  'oceanic-champions-league-2026': [L('ocl')],
   'french-embassy-gen-g-women-in-esports-showmatch': [L('geng')],
   'vct-2027-pacific-kickoff-oceania-open-qualifier': pair('vct-2027-kickoff-oceania'),
   'waveoce-breakwater-open': pair('breakwater-open'),
